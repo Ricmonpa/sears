@@ -27,7 +27,7 @@ export async function onRequestPost(context) {
         const origin = request.headers.get('Origin') || request.headers.get('Referer') || 'https://sears-bdv.pages.dev';
         
         // CORRECCIÓN: Usar un modelo existente y estable (1.5 Flash)
-        const GEMINI_MODEL = 'gemini-1.5-flash';
+        const GEMINI_MODEL = 'gemini-1.5-flash-001';
         const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
         
         // Hacer la solicitud a Gemini API
