@@ -4,13 +4,13 @@
 export async function onRequestPost(context) {
     const { request, env } = context;
     
-    // Obtener API Key de Variables Secretas
+    // Obtener API Key de Variables Secretas de Cloudflare
     const GEMINI_API_KEY = env.GEMINI_API_KEY;
     
     if (!GEMINI_API_KEY) {
         return new Response(
             JSON.stringify({ 
-                error: 'GEMINI_API_KEY no está configurada en Variables Secretas' 
+                error: 'GEMINI_API_KEY no está configurada en Variables Secretas de Cloudflare' 
             }),
             { 
                 status: 500,
@@ -20,28 +20,28 @@ export async function onRequestPost(context) {
     }
     
     try {
-        // Obtener el body de la solicitud
+        // Obtener el body de la solicitud (mensaje del usuario y system instructions)
         const requestBody = await request.json();
         
-        // Obtener el origin/referer de la solicitud original
-        const origin = request.headers.get('Origin') || request.headers.get('Referer') || 'https://coach-liverpool.potenttial.site';
+        // CORRECCIÓN: Usar el dominio de Sears como fallback para evitar bloqueos de seguridad
+        const origin = request.headers.get('Origin') || request.headers.get('Referer') || 'https://sears-bdv.pages.dev';
         
-        // Construir URL de Gemini API
-        const GEMINI_MODEL = 'gemini-2.5-flash';
+        // CORRECCIÓN: Usar un modelo existente y estable (1.5 Flash)
+        const GEMINI_MODEL = 'gemini-1.5-flash';
         const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
         
         // Hacer la solicitud a Gemini API
-        // IMPORTANTE: Agregar Referer header para que Google Cloud valide las restricciones
+        // IMPORTANTE: Se envía el Referer para que Google Cloud valide las restricciones de dominio
         const geminiResponse = await fetch(GEMINI_URL, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Referer': origin, // Pasar el referrer original
+                'Referer': origin
             },
             body: JSON.stringify(requestBody)
         });
         
-        // Verificar si la respuesta es exitosa
+        // Si la respuesta de Google no es exitosa
         if (!geminiResponse.ok) {
             const errorText = await geminiResponse.text();
             return new Response(
@@ -56,7 +56,7 @@ export async function onRequestPost(context) {
             );
         }
         
-        // Retornar la respuesta de Gemini
+        // Retornar la respuesta de Gemini al banner de Sears
         const geminiData = await geminiResponse.json();
         return new Response(
             JSON.stringify(geminiData),
@@ -74,7 +74,7 @@ export async function onRequestPost(context) {
     } catch (error) {
         return new Response(
             JSON.stringify({ 
-                error: 'Error interno del servidor',
+                error: 'Error interno del servidor en el Worker',
                 message: error.message 
             }),
             { 
@@ -85,7 +85,7 @@ export async function onRequestPost(context) {
     }
 }
 
-// Manejar OPTIONS para CORS
+// Manejar solicitudes OPTIONS (CORS preflight)
 export async function onRequestOptions() {
     return new Response(null, {
         status: 204,
@@ -96,4 +96,3 @@ export async function onRequestOptions() {
         }
     });
 }
-
